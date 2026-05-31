@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TravelGuard AI</title>
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: linear-gradient(to right, #eef2f3, #dfe9f3);
+    }
+
+    h1 {
+        color: #2c3e50;
+    }
+
+    input{
+        padding:10px;
+        width:250px;
+        margin:10px;
+        border-radius:5px;
+        border:1px solid  #ccc;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 16px;
+        background-color: #3498db;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #2980b9;
+    }
+    
+
+    #result {
+        font-size: 18px;
+        margin-top: 20px;
+        font-weight: bold;
+    }
+    .result-box{
+    width: 60%;
+    margin: 20px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+    text-align: left;
+    line-height: 1.8;
+}
+#result:empty{
+    display:none;
+}
+footer{
+    margin-top:40px;
+    color:gray;
+    font-size:14px;
+}
+ a{
+    display:block;
+    margin:15px;
+    text-decoration:none;
+    font-size:22px;
+    color:#e74c3c;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+a:hover{
+    transform:scale(1.05);
+    color:#c0392b;
+}
+   
+</style>
+</head>
+
+<body>
+<div>
+    <h1>TravelGuard AI</h1>
+    <p>Your Smart Travel Safety Companion</p>
+
+    <input type="text" id="userInput" placeholder="Enter location or issue...">
+    <button id="btn" onclick="getAdvice()">Get Advice</button>
+
+    <div id="result" class="result-box"></div>
+
+    <h3>Emergency</h3>
+    <a href="tel:100">📞Police:100</a>
+    <a href="tel:108">🚑 Ambulance:108</a>
+    <a href="tel:1363">🧭 Tourist Helpline:1363</a>
+</div>
+<footer>
+    <p>TravelGuard AI © 2026</p>
+</footer>
+
+
+<script>
+function getAdvice() {
+    let input = document.getElementById("userInput").value.trim();
+    let result = document.getElementById("result");
+    let btn = document.getElementById("btn");
+
+    btn.disabled = true;
+
+    if (input === "") {
+        result.innerHTML = "❗ Please enter something.";
+        btn.disabled = false;
+        return;
+    }
+ // loding result
+    result.innerHTML = `
+    <h2>🔍 Analyzing Safety...</h2>
+    <p>Please wait while AI checks travel safety.</p>
+    `;
+    fetch("http://localhost:5000/get-advice", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ input: input })
+    })
+    
+    .then(res => res.json())
+    .then(data => {
+        result.innerHTML = `
+        <h2>🤖 AI Safety Report</h2>
+
+        <p>${data.advice.replace(/\n/g, "<br>")}</p>
+        `;
+
+    })
+    .catch(() => {
+        result.innerHTML = "⚠️ Server error. Make sure backend is running.";
+    })
+    .finally(() => {
+        btn.disabled = false;
+    });
+}
+</script>
+
+
+</body>
+</html>
